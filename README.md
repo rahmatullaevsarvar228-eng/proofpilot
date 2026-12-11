@@ -133,19 +133,22 @@ Open-source components: Streamlit, pandas, requests, ddgs (all declared in `requ
 **Task:** validate one startup idea before building - from idea to a go / pivot decision,
 excluding the time of the customer conversations themselves.
 
-| Activity | Manual (estimate) | With ProofPilot (measured by the in-app timer) |
+| Activity | Manual (estimate) | With ProofPilot (measured, run 1: IshDay) |
 |---|---|---|
-| Write testable hypotheses | 45-60 min | _fill in_ |
-| Desk research with sources | 3-5 h | _fill in_ |
-| Write interview guide and survey, check wording | 60-90 min | _fill in_ |
-| Synthesise 5-10 interviews into a decision | 2-3 h | _fill in_ |
-| **Total** | **≈ 7-10 h** | _fill in_ |
+| Write testable hypotheses | 45-60 min | 0.7 min |
+| Desk research with sources | 3-5 h | 1.2 min |
+| Write interview guide and survey, check wording | 60-90 min | 1.1 min |
+| Synthesise interviews into a decision | 2-3 h | 1.2 min |
+| **Total** | **≈ 7-10 h** | **4.1 min** (4 model calls, ~9,200 tokens, $0) |
 
 Method: the manual column is our estimate based on the team's experience in market
 research fieldwork (questionnaire design and quality control). The ProofPilot column is
-taken from the timer in the decision memo, which records wall-clock time per step
-including the founder's review. Runs: IshDay (youth shift jobs, Tashkent) and two more
-ideas. See `docs/time_saved_runs.md` for the raw memos.
+the timer from the decision memo of a real run on the live app (12 Dec 2026), which
+records wall-clock time per step including the founder's review. Honest limits: the
+time of the customer conversations themselves is excluded, and in run 1 the step-4
+input was 3 sample answers marked "(demo)" - the next runs use real interviews.
+Even with generous review time, the desk work shrinks from a working day to well under an hour.
+See `docs/time_saved_runs.md`.
 
 ---
 
