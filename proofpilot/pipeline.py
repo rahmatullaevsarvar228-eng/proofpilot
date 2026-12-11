@@ -68,22 +68,26 @@ def desk_research(llm, hypotheses: list[dict], lang: str = "en", searcher=None,
 Search results (the ONLY evidence you may use):
 {src_txt}
 
-Ignore search results that are unrelated to the topic.
-Direct evidence about this exact city/segment is rare. Also use INDIRECT evidence:
-country-level statistics, the same problem in similar markets, existing competitors
-or alternatives. Mark indirect evidence as strength "weak".
-For each hypothesis list 1-3 claims found in the search results, both FOR and AGAINST.
+Go through the search results one by one. For each result that says something useful
+for any hypothesis - directly, or as context (the industry in general, similar markets,
+the country's economy, youth, labour market, internet or payments) - extract one claim.
+Skip results with nothing useful. Aim for 4-10 claims in total.
 Each claim:
-- hypothesis_id
-- claim: one sentence, paraphrased, no numbers that are not in the snippets
+- hypothesis_id: the hypothesis it informs most
+- claim: one sentence, paraphrased, no numbers that are not in the snippet
 - direction: for | against | neutral
 - source_ids: list of ids like ["S3"] taken ONLY from the list above
-- strength: strong (official statistics, research, many sources agree) | weak (blog, single opinion, old)
-If a hypothesis has no evidence, add a claim with direction "neutral", claim "No public evidence found", source_ids [].
+- strength: strong (official statistics, research, many sources agree) | weak (indirect context, general page, single opinion, old)
 Return: {{"claims": [ ... ]}}"""
     data = llm.json(_sys(lang), user, step="2_research")
     print("[proofpilot] raw claims: " + json.dumps(data, ensure_ascii=False)[:600], flush=True)
-    claims, removed = guard_evidence(data.get("claims", []), sources)
+    raw = [c for c in data.get("claims", []) if c.get("source_ids")]  # "no evidence" lines come from code
+    claims, removed = guard_evidence(raw, sources)
+    covered = {c.get("hypothesis_id") for c in claims if c.get("source_ids")}
+    for h in hyps:  # code, not the model, states where evidence is missing
+        if h["id"] not in covered:
+            claims.append({"hypothesis_id": h["id"], "claim": "No public evidence found - test it with customers",
+                           "direction": "neutral", "source_ids": [], "strength": "unsupported"})
     cited = {i for c in claims for i in c.get("source_ids", [])}
     for s in sources:
         s["cited"] = s["id"] in cited
