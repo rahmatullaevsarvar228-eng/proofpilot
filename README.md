@@ -112,7 +112,7 @@ go - but the memo records that the evidence was thin.
 |---|---|---|---|
 | Steps 1-4 reasoning | Google Gemini API | `gemini-3.5-flash-lite`, fallbacks `gemini-3.1-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash` | Free tier (Google AI Studio key) |
 | Fallback | Groq | `openai/gpt-oss-120b`, `llama-3.3-70b-versatile` (open-weight) | Free tier |
-| Web search | `ddgs` metasearch (Bing, Yahoo, Brave, DuckDuckGo...) + Wikipedia API | - | Free, no key |
+| Web search | Tavily Search API (keyless free access, or free key: 1,000 credits/month, no card); fallback `ddgs` metasearch + Wikipedia API | - | Free |
 
 **Volume per full run (one idea):** 4 model calls (one per step), plus up to 3 retries per
 call on rate limits. Estimated **8,000-15,000 tokens per run** (input + output); the exact

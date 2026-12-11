@@ -51,9 +51,33 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
     from concurrent.futures import ThreadPoolExecutor
 
     if searcher is None:
+        import os
+        import requests
         from ddgs import DDGS
 
+        def tavily(q, n):
+            """Tavily search API: built for AI agents. Works keyless (free, rate-limited)
+            or with a free key (TAVILY_API_KEY, 1,000 credits/month, no card)."""
+            headers = {"Content-Type": "application/json"}
+            key = os.getenv("TAVILY_API_KEY")
+            if key:
+                headers["Authorization"] = f"Bearer {key}"
+            else:
+                headers["X-Tavily-Access-Mode"] = "keyless"
+            r = requests.post("https://api.tavily.com/search", headers=headers, timeout=20,
+                              json={"query": q, "max_results": n, "search_depth": "basic"})
+            r.raise_for_status()
+            return [{"title": x.get("title"), "href": x.get("url"), "body": x.get("content")}
+                    for x in r.json().get("results", [])]
+
         def searcher(q, n):
+            try:
+                res = tavily(q, n)
+                print(f"[proofpilot] tavily: {len(res)} results for {q!r}", flush=True)
+                if res:
+                    return res
+            except Exception as e:
+                print(f"[proofpilot] tavily failed: {str(e)[:150]}", flush=True)
             last_err = None
             for backend in BACKEND_ORDER:
                 try:

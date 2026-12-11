@@ -61,6 +61,8 @@ with st.sidebar:
 
     srv_gem, srv_groq = secret("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY"), \
         secret("GROQ_API_KEY") or os.getenv("GROQ_API_KEY")
+    if secret("TAVILY_API_KEY") and not os.getenv("TAVILY_API_KEY"):
+        os.environ["TAVILY_API_KEY"] = secret("TAVILY_API_KEY")
     gem = st.text_input("Gemini API key (free tier)", type="password") or srv_gem
     groq = st.text_input("Groq API key (free tier)", type="password") or srv_groq
     st.caption(t["keys_help"])
