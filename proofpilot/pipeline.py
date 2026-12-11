@@ -67,8 +67,11 @@ def desk_research(llm, hypotheses: list[dict], lang: str = "en", searcher=None,
 Search results (the ONLY evidence you may use):
 {src_txt}
 
-Ignore search results that are not about this market or topic.
-For each hypothesis list claims found in the search results, both FOR and AGAINST.
+Ignore search results that are unrelated to the topic.
+Direct evidence about this exact city/segment is rare. Also use INDIRECT evidence:
+country-level statistics, the same problem in similar markets, existing competitors
+or alternatives. Mark indirect evidence as strength "weak".
+For each hypothesis list 1-3 claims found in the search results, both FOR and AGAINST.
 Each claim:
 - hypothesis_id
 - claim: one sentence, paraphrased, no numbers that are not in the snippets
