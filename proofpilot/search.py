@@ -34,14 +34,14 @@ def _terms(text: str) -> set[str]:
 
 
 def relevant(query: str, title: str, snippet: str) -> bool:
-    """Code-side relevance check: at least 2 meaningful query words (or all, if the
-    query is shorter) must appear in the title or snippet. Drops results that match
-    a single generic word (e.g. 'part' from 'part-time' -> auto parts shops)."""
+    """Cheap code-side pre-filter: at least one meaningful query word must appear in the
+    title or snippet. The model then cites only on-topic sources, and the UI shows
+    only cited sources."""
     q = _terms(query)
     if not q:
         return True
     hit = len(q & _terms(title + " " + snippet))
-    return hit >= min(2, len(q))
+    return hit >= 1
 
 
 def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
@@ -56,7 +56,7 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
             last_err = None
             for backend in BACKEND_ORDER:
                 try:
-                    res = DDGS(timeout=6).text(q, region=region, max_results=n * 2, backend=backend) or []
+                    res = DDGS(timeout=5).text(q, region=region, max_results=n * 2, backend=backend) or []
                 except Exception as e:
                     last_err = e
                     print(f"[proofpilot] backend {backend}: error {type(e).__name__}", flush=True)

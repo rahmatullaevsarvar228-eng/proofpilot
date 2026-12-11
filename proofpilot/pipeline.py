@@ -79,7 +79,11 @@ If a hypothesis has no evidence, add a claim with direction "neutral", claim "No
 Return: {{"claims": [ ... ]}}"""
     data = llm.json(_sys(lang), user, step="2_research")
     claims, removed = guard_evidence(data.get("claims", []), sources)
-    return {"sources": sources, "claims": claims, "removed_citations": removed}
+    cited = {i for c in claims for i in c.get("source_ids", [])}
+    for s in sources:
+        s["cited"] = s["id"] in cited
+    return {"sources": sources, "claims": claims, "removed_citations": removed,
+            "ignored_sources": sum(not s["cited"] for s in sources)}
 
 
 def recheck_claims(research: dict) -> dict:

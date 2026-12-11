@@ -68,3 +68,4 @@ def test_relevance_filter():
     assert relevant(q, "Part-time jobs for students in Tashkent", "")
     assert not relevant(q, "Discount Auto Parts Online", "Buy car parts")
     assert not relevant(q, "Student definition", "a person who is studying")
+    assert relevant(q, "Youth employment in Uzbekistan", "students in Tashkent")

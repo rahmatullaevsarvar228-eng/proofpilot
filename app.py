@@ -157,8 +157,11 @@ with tabs[1]:
             if r.get("removed_citations"):
                 st.warning(f"{r['removed_citations']} {t['removed']}")
             st.caption(t["r_help"])
+            shown = [s for s in r["sources"] if s.get("cited", True)]
+            if r.get("ignored_sources"):
+                st.caption(f"{r['ignored_sources']} off-topic search results were not cited and are hidden.")
             sdf = pd.DataFrame([{"trusted": s.get("trusted", True), "id": s["id"], "title": s["title"],
-                                 "url": s["url"]} for s in r["sources"]])
+                                 "url": s["url"]} for s in shown])
             sed = st.data_editor(sdf, hide_index=True, width="stretch",
                                  disabled=["id", "title", "url"],
                                  column_config={"trusted": st.column_config.CheckboxColumn("✓", width="small"),
