@@ -60,6 +60,7 @@ def desk_research(llm, hypotheses: list[dict], lang: str = "en", searcher=None,
         return {"sources": [], "claims": [], "removed_citations": 0,
                 "note": "No search results. Check internet access or rephrase queries."}
     src_txt = "\n".join(f"[{s['id']}] {s['title']} - {s['snippet']}" for s in sources)
+    print("[proofpilot] sources: " + " | ".join(s["title"][:50] for s in sources[:12]), flush=True)
     hyp_txt = "\n".join(f"{h['id']}: {h['statement']}" for h in hyps)
     user = f"""Hypotheses:
 {hyp_txt}
@@ -81,6 +82,7 @@ Each claim:
 If a hypothesis has no evidence, add a claim with direction "neutral", claim "No public evidence found", source_ids [].
 Return: {{"claims": [ ... ]}}"""
     data = llm.json(_sys(lang), user, step="2_research")
+    print("[proofpilot] raw claims: " + json.dumps(data, ensure_ascii=False)[:600], flush=True)
     claims, removed = guard_evidence(data.get("claims", []), sources)
     cited = {i for c in claims for i in c.get("source_ids", [])}
     for s in sources:

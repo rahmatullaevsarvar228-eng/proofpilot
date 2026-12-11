@@ -159,7 +159,10 @@ with tabs[1]:
             st.caption(t["r_help"])
             shown = [s for s in r["sources"] if s.get("cited", True)]
             if r.get("ignored_sources"):
-                st.caption(f"{r['ignored_sources']} off-topic search results were not cited and are hidden.")
+                with st.expander(f"{r['ignored_sources']} search results were not cited (off-topic) - show"):
+                    for s_ in r["sources"]:
+                        if not s_.get("cited", True):
+                            st.caption(f"{s_['id']} · [{s_['title']}]({s_['url']}) - {s_['snippet'][:160]}")
             sdf = pd.DataFrame([{"trusted": s.get("trusted", True), "id": s["id"], "title": s["title"],
                                  "url": s["url"]} for s in shown])
             sed = st.data_editor(sdf, hide_index=True, width="stretch",
