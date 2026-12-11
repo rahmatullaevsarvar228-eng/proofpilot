@@ -69,7 +69,7 @@ The tests run the whole flow with a fake model and fake search and check that ev
 app.py                  Streamlit UI, 4 steps, checkpoints, audit log, timer
 proofpilot/pipeline.py  the agent: prompts + orchestration of the 4 steps
 proofpilot/llm.py       free-tier router: Gemini -> Groq, retries, JSON parsing, usage count
-proofpilot/search.py    DuckDuckGo search (no key); code numbers sources S1..Sn
+proofpilot/search.py    free web + Wikipedia search (no key); code numbers sources S1..Sn
 proofpilot/qc.py        deterministic guards: citations, question wording, sample size, bias list
 proofpilot/report.py    decision memo + audit trail export
 proofpilot/i18n.py      EN / RU / UZ interface
@@ -112,7 +112,7 @@ go - but the memo records that the evidence was thin.
 |---|---|---|---|
 | Steps 1-4 reasoning | Google Gemini API | `gemini-3.5-flash-lite`, fallbacks `gemini-3.1-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash` | Free tier (Google AI Studio key) |
 | Fallback | Groq | `openai/gpt-oss-120b`, `llama-3.3-70b-versatile` (open-weight) | Free tier |
-| Web search | DuckDuckGo via `ddgs` | - | Free, no key |
+| Web search | `ddgs` metasearch (Bing, Yahoo, Brave, DuckDuckGo...) + Wikipedia API | - | Free, no key |
 
 **Volume per full run (one idea):** 4 model calls (one per step), plus up to 3 retries per
 call on rate limits. Estimated **8,000-15,000 tokens per run** (input + output); the exact

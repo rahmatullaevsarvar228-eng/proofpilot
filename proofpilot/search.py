@@ -46,6 +46,7 @@ def relevant(query: str, title: str, snippet: str) -> bool:
 
 def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
                searcher=None) -> list[Source]:
+    use_wiki = searcher is None  # tests pass a fake searcher and stay offline
     """Run queries in parallel, de-duplicate by URL, number sources S1..Sn."""
     from concurrent.futures import ThreadPoolExecutor
 
@@ -69,9 +70,27 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
                 print(f"[proofpilot] search: no relevant results for {q!r} (last error: {str(last_err)[:120]})", flush=True)
             return []
 
+    def wiki(q, n=2):
+        """Wikipedia search API: free, no key, reliable from cloud hosts."""
+        import re
+        import requests
+        try:
+            r = requests.get("https://en.wikipedia.org/w/api.php", timeout=8,
+                             headers={"User-Agent": "ProofPilot/1.0 (hackathon demo)"},
+                             params={"action": "query", "list": "search", "srsearch": q,
+                                     "srlimit": n, "format": "json"})
+            hits = r.json().get("query", {}).get("search", [])
+            return [{"title": h["title"] + " - Wikipedia",
+                     "href": "https://en.wikipedia.org/wiki/" + h["title"].replace(" ", "_"),
+                     "body": re.sub(r"<[^>]+>", "", h.get("snippet", ""))} for h in hits]
+        except Exception as e:
+            print(f"[proofpilot] wikipedia failed for {q!r}: {e}", flush=True)
+            return []
+
     def safe(q):
         try:
-            return searcher(q, per_query) or []
+            web = searcher(q, per_query) or []
+            return web + (wiki(q) if use_wiki else [])
         except Exception as e:  # a failed query must not kill the run
             print(f"[proofpilot] search failed for {q!r}: {e}", flush=True)
             return []
@@ -83,9 +102,7 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
     for q, results in zip(queries, all_results):
         for r in results:
             url = (r.get("href") or r.get("url") or "").strip()
-            if not url.startswith("http") or url in seen or "wikipedia.org" in url:
-                continue
-            if not relevant(q, r.get("title") or "", r.get("body") or ""):
+            if not url.startswith("http") or url in seen:
                 continue
             seen.add(url)
             out.append(Source(id=f"S{len(out) + 1}", title=(r.get("title") or url)[:160],
