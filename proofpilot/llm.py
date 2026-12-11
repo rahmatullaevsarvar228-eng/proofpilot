@@ -59,7 +59,7 @@ class GeminiProvider:
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
         }
-        r = requests.post(url, params={"key": self.api_key}, json=body, timeout=90)
+        r = requests.post(url, params={"key": self.api_key}, json=body, timeout=60)
         if r.status_code != 200:
             raise LLMError(f"gemini {model} HTTP {r.status_code}: {r.text[:200]}")
         data = r.json()
@@ -85,7 +85,7 @@ class GroqProvider:
                   "response_format": {"type": "json_object"},
                   "messages": [{"role": "system", "content": system},
                                {"role": "user", "content": user}]},
-            timeout=90,
+            timeout=60,
         )
         if r.status_code != 200:
             raise LLMError(f"groq {model} HTTP {r.status_code}: {r.text[:200]}")
@@ -137,11 +137,14 @@ class LLM:
                     t0 = time.time()
                     try:
                         text, pt, ot = p.complete(system, user, model)
+                        result = parse_json(text)
                         self.usage.add(p.name, model, step, pt, ot, time.time() - t0)
-                        return parse_json(text)
+                        print(f"[proofpilot] {step} ok {p.name}/{model} {time.time()-t0:.1f}s", flush=True)
+                        return result
                     except (LLMError, requests.RequestException, KeyError,
                             IndexError, json.JSONDecodeError) as e:
                         errors.append(str(e)[:160])
+                        print(f"[proofpilot] {step} fail {p.name}/{model} {time.time()-t0:.1f}s: {str(e)[:200]}", flush=True)
                         if "429" in str(e) and attempt == 0:
                             time.sleep(3)
                             continue

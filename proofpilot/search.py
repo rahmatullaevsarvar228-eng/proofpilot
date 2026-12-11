@@ -21,25 +21,35 @@ class Source:
         return asdict(self)
 
 
-def web_search(queries: list[str], per_query: int = 4, region: str = "wt-wt",
+TEXT_BACKENDS = "duckduckgo, brave, google, bing, mojeek, yahoo"  # no encyclopedia-only backends
+
+
+def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
                searcher=None) -> list[Source]:
-    """Run each query, de-duplicate by URL, number sources S1..Sn."""
+    """Run queries in parallel, de-duplicate by URL, number sources S1..Sn."""
+    from concurrent.futures import ThreadPoolExecutor
+
     if searcher is None:
         from ddgs import DDGS
-        ddgs = DDGS()
 
         def searcher(q, n):
-            return ddgs.text(q, region=region, max_results=n)
+            return DDGS(timeout=8).text(q, region=region, max_results=n, backend=TEXT_BACKENDS)
+
+    def safe(q):
+        try:
+            return searcher(q, per_query) or []
+        except Exception as e:  # a failed query must not kill the run
+            print(f"[proofpilot] search failed for {q!r}: {e}", flush=True)
+            return []
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        all_results = list(pool.map(safe, queries))
 
     seen, out = set(), []
-    for q in queries:
-        try:
-            results = searcher(q, per_query) or []
-        except Exception:  # a failed query must not kill the run
-            results = []
+    for q, results in zip(queries, all_results):
         for r in results:
             url = (r.get("href") or r.get("url") or "").strip()
-            if not url.startswith("http") or url in seen:
+            if not url.startswith("http") or url in seen or "wikipedia.org" in url:
                 continue
             seen.add(url)
             out.append(Source(id=f"S{len(out) + 1}", title=(r.get("title") or url)[:160],

@@ -67,10 +67,7 @@ with st.sidebar:
     if (srv_gem or srv_groq) and not st.session_state.get("_keys_typed"):
         st.caption("✓ " + t["server_keys"])
     st.divider()
-    st.caption(f"**{t['usage']}**: {ss.usage.calls} calls · "
-               f"~{ss.usage.prompt_tokens + ss.usage.output_tokens:,} tokens · $0")
-    if ss.timer:
-        st.caption(f"**{t['time']}**: {sum(ss.timer.values())/60:.1f} min")
+    usage_box = st.empty()
     if st.button(t["reset"]):
         for k in list(ss.keys()):
             del ss[k]
@@ -280,3 +277,10 @@ with tabs[3]:
                 st.download_button(t["memo"], memo, file_name="proofpilot_decision_memo.md", type="primary")
                 with st.expander("Preview"):
                     st.markdown(memo)
+
+# sidebar usage is filled last so it reflects calls made in this run
+with usage_box.container():
+    st.caption(f"**{t['usage']}**: {ss.usage.calls} calls · "
+               f"~{ss.usage.prompt_tokens + ss.usage.output_tokens:,} tokens · $0")
+    if ss.timer:
+        st.caption(f"**{t['time']}**: {sum(ss.timer.values())/60:.1f} min")
