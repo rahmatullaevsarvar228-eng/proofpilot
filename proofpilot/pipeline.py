@@ -40,7 +40,7 @@ For each give:
 - type: customer | problem | alternatives | willingness_to_pay | channel
 - disproved_if: concrete observation that would show the hypothesis is FALSE
 - assumptions: hidden auxiliary assumptions it relies on (short)
-- search_queries: 2 specific web search queries (English, 4-8 words, include the country/city and the industry, e.g. "Uzbekistan students part-time work survey")
+- search_queries: 2 web search queries in English, 3-6 words: the FIRST about the industry/problem in general without any location (e.g. "gig economy platforms student workers"), the SECOND about the same topic in the country (e.g. "Uzbekistan youth employment informal work")
 Return: {{"hypotheses": [ ... ]}}"""
     data = llm.json(_sys(lang), user, step="1_hypotheses")
     hyps = data.get("hypotheses", data if isinstance(data, list) else [])
