@@ -21,7 +21,26 @@ class Source:
         return asdict(self)
 
 
-TEXT_BACKENDS = "duckduckgo, brave, google, bing, mojeek, yahoo"  # no encyclopedia-only backends
+TEXT_BACKENDS = "google, duckduckgo, bing, brave"  # no encyclopedia-only or low-quality backends
+
+STOP = {"the", "and", "for", "with", "from", "that", "this", "are", "how", "what", "who", "why",
+        "in", "of", "to", "on", "a", "an", "by", "or", "vs", "per", "use", "using", "data"}
+
+
+def _terms(text: str) -> set[str]:
+    import re
+    return {w for w in re.findall(r"[\w']+", text.lower()) if len(w) > 3 and w not in STOP}
+
+
+def relevant(query: str, title: str, snippet: str) -> bool:
+    """Code-side relevance check: at least 2 meaningful query words (or all, if the
+    query is shorter) must appear in the title or snippet. Drops results that match
+    a single generic word (e.g. 'part' from 'part-time' -> auto parts shops)."""
+    q = _terms(query)
+    if not q:
+        return True
+    hit = len(q & _terms(title + " " + snippet))
+    return hit >= min(2, len(q))
 
 
 def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
@@ -33,7 +52,7 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
         from ddgs import DDGS
 
         def searcher(q, n):
-            return DDGS(timeout=8).text(q, region=region, max_results=n, backend=TEXT_BACKENDS)
+            return DDGS(timeout=8).text(q, region=region, max_results=n * 2, backend=TEXT_BACKENDS)
 
     def safe(q):
         try:
@@ -50,6 +69,8 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
         for r in results:
             url = (r.get("href") or r.get("url") or "").strip()
             if not url.startswith("http") or url in seen or "wikipedia.org" in url:
+                continue
+            if not relevant(q, r.get("title") or "", r.get("body") or ""):
                 continue
             seen.add(url)
             out.append(Source(id=f"S{len(out) + 1}", title=(r.get("title") or url)[:160],

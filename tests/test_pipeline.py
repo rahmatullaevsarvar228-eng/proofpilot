@@ -60,3 +60,11 @@ def test_split_and_parse():
     assert len(split_responses("aaaaaaaaaaaa\n\nbbbbbbbbbbbbb\n\ncccccccccccc")) == 3
     assert parse_json('```json\n{"a": 1}\n```') == {"a": 1}
     assert parse_json('Sure! {"a": [1,2]} done') == {"a": [1, 2]}
+
+
+def test_relevance_filter():
+    from proofpilot.search import relevant
+    q = "Tashkent students part-time jobs survey"
+    assert relevant(q, "Part-time jobs for students in Tashkent", "")
+    assert not relevant(q, "Discount Auto Parts Online", "Buy car parts")
+    assert not relevant(q, "Student definition", "a person who is studying")

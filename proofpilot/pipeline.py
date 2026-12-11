@@ -40,7 +40,7 @@ For each give:
 - type: customer | problem | alternatives | willingness_to_pay | channel
 - disproved_if: concrete observation that would show the hypothesis is FALSE
 - assumptions: hidden auxiliary assumptions it relies on (short)
-- search_queries: 2 short web search queries (English) to find public evidence
+- search_queries: 2 specific web search queries (English, 4-8 words, include the country/city and the industry, e.g. "Uzbekistan students part-time work survey")
 Return: {{"hypotheses": [ ... ]}}"""
     data = llm.json(_sys(lang), user, step="1_hypotheses")
     hyps = data.get("hypotheses", data if isinstance(data, list) else [])
@@ -67,6 +67,7 @@ def desk_research(llm, hypotheses: list[dict], lang: str = "en", searcher=None,
 Search results (the ONLY evidence you may use):
 {src_txt}
 
+Ignore search results that are not about this market or topic.
 For each hypothesis list claims found in the search results, both FOR and AGAINST.
 Each claim:
 - hypothesis_id
