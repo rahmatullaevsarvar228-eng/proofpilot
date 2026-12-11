@@ -22,7 +22,7 @@ class Source:
 
 
 # tried one by one per query until one returns relevant results
-BACKEND_ORDER = ["brave", "bing", "duckduckgo", "yahoo", "mojeek", "google"]
+BACKEND_ORDER = ["bing", "yahoo", "brave", "mojeek", "duckduckgo", "google", "yandex"]
 
 STOP = {"the", "and", "for", "with", "from", "that", "this", "are", "how", "what", "who", "why",
         "in", "of", "to", "on", "a", "an", "by", "or", "vs", "per", "use", "using", "data"}
@@ -56,11 +56,13 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
             last_err = None
             for backend in BACKEND_ORDER:
                 try:
-                    res = DDGS(timeout=12).text(q, region=region, max_results=n * 2, backend=backend) or []
+                    res = DDGS(timeout=6).text(q, region=region, max_results=n * 2, backend=backend) or []
                 except Exception as e:
                     last_err = e
+                    print(f"[proofpilot] backend {backend}: error {type(e).__name__}", flush=True)
                     continue
                 good = [r for r in res if relevant(q, r.get("title") or "", r.get("body") or "")]
+                print(f"[proofpilot] backend {backend}: {len(res)} results, {len(good)} relevant", flush=True)
                 if good:
                     return good
             if last_err:
