@@ -21,7 +21,8 @@ class Source:
         return asdict(self)
 
 
-TEXT_BACKENDS = "google, duckduckgo, bing, brave"  # no encyclopedia-only or low-quality backends
+# tried one by one per query until one returns relevant results
+BACKEND_ORDER = ["brave", "bing", "duckduckgo", "yahoo", "mojeek", "google"]
 
 STOP = {"the", "and", "for", "with", "from", "that", "this", "are", "how", "what", "who", "why",
         "in", "of", "to", "on", "a", "an", "by", "or", "vs", "per", "use", "using", "data"}
@@ -52,7 +53,19 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
         from ddgs import DDGS
 
         def searcher(q, n):
-            return DDGS(timeout=8).text(q, region=region, max_results=n * 2, backend=TEXT_BACKENDS)
+            last_err = None
+            for backend in BACKEND_ORDER:
+                try:
+                    res = DDGS(timeout=12).text(q, region=region, max_results=n * 2, backend=backend) or []
+                except Exception as e:
+                    last_err = e
+                    continue
+                good = [r for r in res if relevant(q, r.get("title") or "", r.get("body") or "")]
+                if good:
+                    return good
+            if last_err:
+                print(f"[proofpilot] search: no relevant results for {q!r} (last error: {str(last_err)[:120]})", flush=True)
+            return []
 
     def safe(q):
         try:
@@ -61,7 +74,7 @@ def web_search(queries: list[str], per_query: int = 4, region: str = "us-en",
             print(f"[proofpilot] search failed for {q!r}: {e}", flush=True)
             return []
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
+    with ThreadPoolExecutor(max_workers=3) as pool:
         all_results = list(pool.map(safe, queries))
 
     seen, out = set(), []

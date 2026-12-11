@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 
 import requests
 
-DEFAULT_GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+DEFAULT_GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
 DEFAULT_GROQ_MODELS = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"]
 
 
@@ -59,7 +59,7 @@ class GeminiProvider:
             "contents": [{"role": "user", "parts": [{"text": user}]}],
             "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
         }
-        r = requests.post(url, params={"key": self.api_key}, json=body, timeout=60)
+        r = requests.post(url, params={"key": self.api_key}, json=body, timeout=45)
         if r.status_code != 200:
             raise LLMError(f"gemini {model} HTTP {r.status_code}: {r.text[:200]}")
         data = r.json()
@@ -85,7 +85,7 @@ class GroqProvider:
                   "response_format": {"type": "json_object"},
                   "messages": [{"role": "system", "content": system},
                                {"role": "user", "content": user}]},
-            timeout=60,
+            timeout=45,
         )
         if r.status_code != 200:
             raise LLMError(f"groq {model} HTTP {r.status_code}: {r.text[:200]}")
