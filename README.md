@@ -110,7 +110,7 @@ go - but the memo records that the evidence was thin.
 
 | Purpose | Provider | Model (default, configurable) | Tier |
 |---|---|---|---|
-| Steps 1-4 reasoning | Google Gemini API | `gemini-3.5-flash-lite`, fallback `gemini-3.8-flash` | Free tier (Google AI Studio key) |
+| Steps 1-4 reasoning | Google Gemini API | `gemini-3.5-flash-lite`, fallbacks `gemini-3.1-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash` | Free tier (Google AI Studio key) |
 | Fallback | Groq | `openai/gpt-oss-120b`, `llama-3.3-70b-versatile` (open-weight) | Free tier |
 | Web search | DuckDuckGo via `ddgs` | - | Free, no key |
 
